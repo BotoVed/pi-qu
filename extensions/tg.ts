@@ -73,6 +73,8 @@ export async function tg<T = any>(cfg: QuConfig, method: string, payload?: Recor
 export interface SentQuestion {
 	chatId: string;
 	messageId: number;
+	/** exact text the message was sent with — used to keep the question on edit */
+	text?: string;
 }
 
 /** Send one question; returns null when the API call fails or no chat is bound. */
@@ -99,11 +101,25 @@ export async function tgSendQuestion(
 		disable_web_page_preview: true,
 		reply_markup: { inline_keyboard: buildKeyboard(prompt, qid) },
 	});
-	return res.ok && res.result ? { chatId: String(res.result.chat?.id ?? cfg.chatId), messageId: res.result.message_id } : null;
+	return res.ok && res.result
+		? { chatId: String(res.result.chat?.id ?? cfg.chatId), messageId: res.result.message_id, text }
+		: null;
 }
 
-export function tgEditMessage(cfg: QuConfig, s: SentQuestion, text: string): Promise<unknown> {
-	return tg(cfg, "editMessageText", { chat_id: s.chatId, message_id: s.messageId, text });
+/** Edit a question message; keeps the original text and appends the status line. */
+export function tgEditMessage(
+	cfg: QuConfig,
+	s: SentQuestion,
+	status: string,
+	opts?: { clearKeyboard?: boolean },
+): Promise<unknown> {
+	const text = s.text ? `${s.text}\n\n${status}` : status;
+	return tg(cfg, "editMessageText", {
+		chat_id: s.chatId,
+		message_id: s.messageId,
+		text,
+		...(opts?.clearKeyboard ? { reply_markup: { inline_keyboard: [] } } : {}),
+	});
 }
 
 /* ------------------------------- state -------------------------------- */
@@ -287,7 +303,7 @@ async function handleCallback(cfg: QuConfig, cb: CallbackQuery): Promise<void> {
 		}
 		const idx = Number(idxRaw);
 		putAnswer(qid, { type: "choice", labels: [pending.labels[idx] ?? `вариант ${idx + 1}`], via: "tg" });
-		await tgEditMessage(cfg, s, `✅ ${pending.session}: ${pending.labels[idx] ?? ""}`);
+		await tgEditMessage(cfg, s, `✅ Ответ: ${pending.labels[idx] ?? ""}`, { clearKeyboard: true });
 		return answerCb();
 	}
 
@@ -300,7 +316,7 @@ async function handleCallback(cfg: QuConfig, cb: CallbackQuery): Promise<void> {
 			return answerCb("Ничего не выбрано");
 		}
 		putAnswer(qid, { type: "choice", labels: toggled.map((i) => pending.labels[i] ?? `вариант ${i + 1}`), via: "tg" });
-		await tgEditMessage(cfg, s, `✅ ${pending.session}: ${toggled.map((i) => pending.labels[i]).join(", ")}`);
+		await tgEditMessage(cfg, s, `✅ Ответ: ${toggled.map((i) => pending.labels[i]).join(", ")}`, { clearKeyboard: true });
 		return answerCb();
 	}
 
@@ -308,7 +324,7 @@ async function handleCallback(cfg: QuConfig, cb: CallbackQuery): Promise<void> {
 		const pending = takePending(qid);
 		if (!pending) return answerCb("Вопрос уже закрыт");
 		putAnswer(qid, { type: "cancel", via: "tg" });
-		await tgEditMessage(cfg, s, `🚫 ${pending.session} — отменено`);
+		await tgEditMessage(cfg, s, "🚫 Отменено", { clearKeyboard: true });
 		return answerCb();
 	}
 
@@ -361,7 +377,12 @@ async function handleMessage(
 	const p = pendings.at(-1)!;
 	dropPending(p.qid);
 	putAnswer(p.qid, { type: "custom", text, via: "tg" });
-	await tgEditMessage(cfg, { chatId, messageId: p.messageId }, `✏️ ${p.session}: ${truncateTail(text, 200)}`);
+	await tgEditMessage(
+		cfg,
+		{ chatId, messageId: p.messageId, text: p.text },
+		`✏️ Ответ текстом: ${truncateTail(text, 200)}`,
+		{ clearKeyboard: true },
+	);
 }
 
 /* --------------------------- waiting for TG --------------------------- */

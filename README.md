@@ -84,8 +84,9 @@ The Telegram message follows the format:
 ```
 
 When the question allows multiple selection, buttons toggle and «Готово» submits.
-After an answer the Telegram message is edited into `✅ <session>: choice`,
-`🚫 … отменено` or `⏰ … истекло`.
+After an answer the message keeps the full question text, loses its buttons and
+gains a status line: `✅ Ответ: <choice>` (or `✏️ Ответ текстом: …`,
+`🚫 Отменено`, `⏰ Истекло без ответа`).
 
 ## Development
 

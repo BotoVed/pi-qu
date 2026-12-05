@@ -307,6 +307,7 @@ export default function (pi: ExtensionAPI) {
 					multiple: !!prompt.multiple,
 					custom: prompt.custom !== false,
 					ts: Date.now(),
+					text: sent.text,
 				});
 			}
 		}
@@ -343,15 +344,15 @@ export default function (pi: ExtensionAPI) {
 		if (qid) dropPending(qid);
 
 		if (winner.kind === "local") {
-			if (sent && cfg) void tgEditMessage(cfg, sent, `✅ ${session} — ${winner.answer.answers.join(", ")} (в сессии)`);
+			if (sent && cfg) void tgEditMessage(cfg, sent, `✅ Ответ (в сессии): ${winner.answer.answers.join(", ")}`, { clearKeyboard: true });
 			return winner.answer;
 		}
 		if (winner.kind === "cancel") {
-			if (sent && cfg) void tgEditMessage(cfg, sent, `🚫 ${session} — отменено в сессии`);
+			if (sent && cfg) void tgEditMessage(cfg, sent, "🚫 Отменено в сессии", { clearKeyboard: true });
 			throw new QuestionCancelledError();
 		}
 		if (winner.kind === "timeout") {
-			if (sent && cfg) void tgEditMessage(cfg, sent, `⏰ ${session} — истекло без ответа`);
+			if (sent && cfg) void tgEditMessage(cfg, sent, "⏰ Истекло без ответа", { clearKeyboard: true });
 			throw new QuestionCancelledError(TIMEOUT_TEXT);
 		}
 

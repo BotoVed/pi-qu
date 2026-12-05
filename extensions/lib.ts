@@ -42,6 +42,8 @@ export interface PendingQuestion {
 	ts: number;
 	/** multiple-mode toggle state (indices), maintained by the poller */
 	toggled?: number[];
+	/** exact text the TG message was sent with — poller keeps it on edit */
+	text?: string;
 }
 
 export type TgAnswer =
