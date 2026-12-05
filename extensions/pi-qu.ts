@@ -21,6 +21,7 @@ import {
 	type QuConfig,
 	type QuPrompt,
 	formatAnswers,
+	defaultApiBase,
 	makeQid,
 	mergeConfig,
 } from "./lib.ts";
@@ -232,7 +233,25 @@ export default function (pi: ExtensionAPI) {
 			ctx.ui.notify("Токен выглядит некорректно — конфиг не сохранён", "error");
 			return;
 		}
-		const apiBase = (await ctx.ui.input("pi-qu: Bot API base", current?.apiBase ?? "https://api.telegram.org"))?.trim();
+		// Server choice after the token: native Bot API by default, or a custom address.
+		const nativeBase = defaultApiBase();
+		const cur = current?.apiBase?.trim();
+		const hasCustom = !!cur && cur !== nativeBase;
+		const serverChoice = await ctx.ui.select("pi-qu: сервер Bot API", hasCustom
+			? [
+				`Штатный (${nativeBase})`,
+				`Свой — оставить текущий (${cur})`,
+				"Свой — ввести другой адрес",
+			]
+			: [
+				`Штатный (${nativeBase})`,
+				"Свой — ввести адрес",
+			]);
+		let apiBase = nativeBase;
+		if (serverChoice.startsWith("Свой — оставить")) apiBase = cur as string;
+		else if (serverChoice.includes("ввести")) {
+			apiBase = (await ctx.ui.input("pi-qu: адрес Bot API", nativeBase))?.trim() || nativeBase;
+		}
 		const chatId = (await ctx.ui.input("pi-qu: chat id (пусто = привязать командой /start боту)", current?.chatId ?? ""))?.trim();
 
 		const patch: Partial<QuConfig> = {};

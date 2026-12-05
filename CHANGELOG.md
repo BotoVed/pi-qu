@@ -22,7 +22,9 @@ First release.
   messages are ignored.
 - One-time chat binding on `/start`/`/bind` if no `chatId` is configured;
   rebinding by clearing it.
-- Setup commands: `/tg-ask-setup` (token, apiBase, chatId), `/pi-qu-setup` (status).
+- Setup commands: `/tg-ask-setup` (token, then Bot API server choice — native
+  `https://api.telegram.org` by default or a custom address —, chatId),
+  `/pi-qu-setup` (status).
 - Config resolution: `PI_TG_ASK_TOKEN` / `PI_TG_ASK_API_BASE` / `PI_TG_ASK_CHAT_ID`
   env vars override `~/.pi/agent/tg-ask.json`.
 - Graceful local-only fallback when the config is missing or invalid.

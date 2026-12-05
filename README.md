@@ -74,8 +74,9 @@ pi-qu перехватил имя `question` (в pi при совпадении 
 /tg-ask-setup
 ```
 
-Она спросит токен от BotFather, базу Bot API (по умолчанию `https://api.telegram.org`;
-подходит и self-hosted Bot API server) и id чата (можно оставить пустым и привязать позже
+Она спросит токен от BotFather, сервер Bot API (выбор «штатный» —
+`https://api.telegram.org` — или свой адрес, например self-hosted Bot API server)
+и id чата (можно оставить пустым и привязать позже
 через `/start`), и сохранит `~/.pi/agent/tg-ask.json`:
 
 ```json
