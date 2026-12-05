@@ -1,5 +1,9 @@
 # pi-qu — зеркало question-тула pi в Telegram
 
+[![npm](https://img.shields.io/npm/v/pi-qu?style=flat-square&logo=npm)](https://www.npmjs.com/package/pi-qu)
+[![GitHub release](https://img.shields.io/github/v/tag/BotoVed/pi-qu?style=flat-square&logo=github)](https://github.com/BotoVed/pi-qu/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
+
 Пакет [pi](https://github.com/earendil-works/pi-coding-agent), который дублирует в Telegram
 каждый диалог инструмента `question`. Вопросы, заданные в **любой** pi-сессии (в любом
 чате/окне), приходят в твой Telegram-чат сообщением с inline-кнопками; ответить можно из
