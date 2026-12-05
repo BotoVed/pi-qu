@@ -1,104 +1,122 @@
-# pi-qu — Telegram mirror for the pi `question` tool
+# pi-qu — зеркало question-тула pi в Telegram
 
-A [pi](https://github.com/earendil-works/pi-coding-agent) package that mirrors every
-`question`-tool dialog to Telegram. Questions asked in **any** pi session (any chat/window)
-are sent to your Telegram chat as a message with inline buttons; you answer from Telegram,
-from the session UI where the question was asked, or cancel from either side. **First answer wins.**
+Пакет [pi](https://github.com/earendil-works/pi-coding-agent), который дублирует в Telegram
+каждый диалог инструмента `question`. Вопросы, заданные в **любой** pi-сессии (в любом
+чате/окне), приходят в твой Telegram-чат сообщением с inline-кнопками; ответить можно из
+Telegram, из интерфейса сессии, где был задан вопрос, или отменить с любой стороны.
+**Побеждает первый ответ.**
 
+```plantuml
+@startuml
+participant "Pi-сессия (любая)" as P
+participant "pi-qu (override question)" as Q
+participant "Telegram (QuestionBot)" as T
+actor Юзер
+
+P -> Q : вопрос через question
+Q -> T : сообщение с кнопками (✳️/ℹ️/▶️)
+Q -> P : локальный диалог в TUI
+Юзер -> T : ответ (кнопка / текст)
+Юзер -> P : ответ (локально)
+T -->> Q : poller → answers/<qid>.json
+Q -> P : первый ответ побеждает,\nвторая сторона закрывается
+@enduml
 ```
-Agent (any pi session) ──ask──▶ pi-qu ──▶ Telegram (QuestionBot, inline buttons)
-                                 │
-   local TUI dialog ◀──race─── answer from either side, the other one is closed
-```
 
-## Highlights
+## Скриншоты
 
-- **Universal override** — the package re-registers the `question` tool (last registration
-  wins), so it works in every session where the package is loaded, regardless of which
-  window/chat asked.
-- **Context is preserved** — the message includes the session name, the question, the last
-  assistant message (the "why"), the options with descriptions, and an ✏️ note when a free-text
-  answer is allowed.
-- **Answers: buttons and text** — tap options (single or multiple with toggle + «Готово»),
-  or just type a free-text answer in the bot chat (when the question allows custom answers).
-- **Chat (re)binding** — `/start` or `/bind` in the bot chat binds it as the target
-  (rebinding works the same way at any time). If `chatId` is preconfigured in the config,
-  the binding message confirms it.
-- **Strict message policy** — the bot is a Q&A relay only: messages that are not `/start`,
-  `/bind` or an answer to a pending question are ignored.
-- **Singleton poller** — one long-poll worker per machine (file lock + heartbeat in
-  `$AGENT_DIR/tg-ask/poller.lock`); every other process just waits for its answer file.
-- **Graceful fallback** — no token configured, send failure, or poller dead → the tool
-  falls back to the local dialog only. Setting `PI_QU_DISABLE=1` disables the package.
-- **Timeouts** — each question expires after `answerTimeoutMin` (default 30) and reports
-  the expiry to the agent.
+| Вопрос в Telegram | После ответа (кнопки сняты) | Множественный выбор |
+| --- | --- | --- |
+| ![Вопрос в Telegram](docs/tg-question.png) | ![После ответа](docs/tg-answered.png) | ![Multiple](docs/tg-multiple.png) |
 
-## Install
+## Возможности
+
+- **Универсальный override** — пакет регистрирует свой инструмент `question`, поэтому
+  работает в каждой сессии, где загружен, независимо от того, из какого окна/чата задан вопрос.
+- **Контекст сохраняется** — в сообщении: название чата (сессии), вопрос, последнее
+  сообщение агента («почему спрашиваю»), варианты с описаниями и пометка ✏️, если разрешён
+  свободный ответ.
+- **Ответы: кнопки и текст** — тапай варианты (одиночные или multiple с тогглами и
+  «Готово») или просто напиши свободный текст в чат бота, если вопрос разрешает custom-ответ.
+- **Привязка и перепривязка чата** — `/start` или `/bind` в чате бота назначает его
+  целевым (перепривязка работает так же в любой момент). Если `chatId` уже задан в конфиге,
+  сообщение привязки это подтверждает.
+- **Строгая политика сообщений** — бот ретранслирует только вопросы и ответы: сообщения,
+  которые не `/start`, не `/bind` и не ответ на активный вопрос, игнорируются.
+- **Поллер-синглтон** — один long-poll-воркер на машину (файловый лок + heartbeat в
+  `$AGENT_DIR/tg-ask/poller.lock`); остальные процессы просто ждут свой файл ответа.
+- **Мягкий фолбэк** — нет токена, сбой отправки или мёртвый поллер → тул остаётся только
+  с локальным диалогом. `PI_QU_DISABLE=1` полностью отключает пакет.
+- **Таймауты** — вопрос истекает через `answerTimeoutMin` минут (по умолчанию 30) и
+  сообщает об истечении агенту.
+
+## Установка
 
 ```bash
-pi install <path-to-this-repo>   # or add it to "packages" in ~/.pi/agent/settings.json
+pi install <путь-к-этому-репо>   # или добавить в "packages" в ~/.pi/agent/settings.json
 ```
 
-If you use **@janvitos/pi-plan-build**, disable its own question tool so pi-qu can take
-over the `question` name (pi resolves same-name tools "first registered wins", and package
-load order is not guaranteed):
+Если используешь **@janvitos/pi-plan-build**, отключи его собственный тул вопроса, чтобы
+pi-qu перехватил имя `question` (в pi при совпадении имён побеждает первый зарегистрировавший,
+а порядок загрузки пакетов не гарантирован):
 
 ```bash
 # ~/.pi/agent/pi-plan-build.json
 { "questionTool": false }
 ```
 
-Then run `pi` and execute the command:
+Затем запусти `pi` и выполни команду:
 
 ```
 /tg-ask-setup
 ```
 
-It asks for a BotFather token, the Bot API base (default `https://api.telegram.org`;
-a self-hosted Bot API server works too) and the chat id (leave empty to bind it later
-with `/start`), and saves `~/.pi/agent/tg-ask.json`:
+Она спросит токен от BotFather, базу Bot API (по умолчанию `https://api.telegram.org`;
+подходит и self-hosted Bot API server) и id чата (можно оставить пустым и привязать позже
+через `/start`), и сохранит `~/.pi/agent/tg-ask.json`:
 
 ```json
 { "token": "123456:ABC…", "apiBase": "https://api.telegram.org", "chatId": "181403158" }
 ```
 
-Environment overrides (highest priority): `PI_TG_ASK_TOKEN`, `PI_TG_ASK_APIBASE`,
+Env-переменные (высший приоритет): `PI_TG_ASK_TOKEN`, `PI_TG_ASK_APIBASE`,
 `PI_TG_ASK_CHAT_ID`.
 
-## How answering works
+## Как отвечать
 
-| Where            | How                                                                 |
-| ---------------- | ------------------------------------------------------------------- |
-| Session UI       | the standard pi question dialog (options, custom, Esc to cancel)     |
-| Telegram         | inline buttons; free text = custom answer; «Отмена» cancels          |
+| Где | Как |
+| --- | --- |
+| Интерфейс сессии | стандартный диалог вопроса pi (варианты, custom, Esc — отмена) |
+| Telegram | inline-кнопки; свободный текст = custom-ответ; «Отмена» отменяет |
 
-The Telegram message follows the format:
+Сообщение в Telegram имеет формат:
 
 ```
-✳️ <session name>:
-ℹ️ <the agent's previous message — the context behind the question>
+✳️ <название чата (сессии)>:
+ℹ️ <последнее сообщение агента — предпосылки вопроса>
 
-▶️ <question text>
-• 1. option — description
+▶️ <текст вопроса>
+• 1. вариант — описание
 • 2. …
 ```
 
-When the question allows multiple selection, buttons toggle and «Готово» submits.
-After an answer the message keeps the full question text, loses its buttons and
-gains a status line: `✅ Ответ: <choice>` (or `✏️ Ответ текстом: …`,
-`🚫 Отменено`, `⏰ Истекло без ответа`).
+При множественном выборе кнопки работают как тогглы, «✔ Готово» подтверждает выбор.
+После ответа сообщение **сохраняет весь текст вопроса**, теряет кнопки и получает
+статусную строку: `✅ Ответ: <выбор>` (или `✏️ Ответ текстом: …`, `🚫 Отменено`,
+`⏰ Истекло без ответа`, при ответе в сессии — `✅ Ответ (в сессии): …`).
 
-## Development
+## Разработка
 
 ```bash
 npm install
-npm test            # unit tests (node --test, extensions/lib.test.ts)
-npx tsc -p tsconfig.json   # strict typecheck
+npm test                    # юнит-тесты (node --test, extensions/lib.test.ts)
+npx tsc -p tsconfig.json   # строгая проверка типов
 ```
 
-State lives in `$AGENT_DIR/tg-ask/`: `pending/*.json` (questions waiting for an answer),
-`answers/*.json` (resolved answers), `poller.lock`, `poller.log`.
+Состояние живёт в `$AGENT_DIR/tg-ask/`: `pending/*.json` (вопросы, ждущие ответа),
+`answers/*.json` (обработанные ответы), `poller.lock`, `poller.log` (лог поллера),
+`tool.log` (диагностика: загрузка расширения, запуск тула, результат отправки).
 
-## License
+## Лицензия
 
 MIT
