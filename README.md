@@ -39,6 +39,15 @@ Agent (any pi session) ──ask──▶ pi-qu ──▶ Telegram (QuestionBot,
 pi install <path-to-this-repo>   # or add it to "packages" in ~/.pi/agent/settings.json
 ```
 
+If you use **@janvitos/pi-plan-build**, disable its own question tool so pi-qu can take
+over the `question` name (pi resolves same-name tools "first registered wins", and package
+load order is not guaranteed):
+
+```bash
+# ~/.pi/agent/pi-plan-build.json
+{ "questionTool": false }
+```
+
 Then run `pi` and execute the command:
 
 ```
