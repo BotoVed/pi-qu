@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] — 2026-12-05
+
+- Setup wizard (`/tg-ask-setup`) now asks the Bot API server right after the token:
+  native `https://api.telegram.org` by default, keep the configured custom address,
+  or enter another one.
+
 ## [0.1.0] — 2026-12-05
 
 First release.
@@ -30,5 +36,7 @@ First release.
 - Graceful local-only fallback when the config is missing or invalid.
 - Diagnostic log: `$AGENT_DIR/tg-ask/tool.log`, last transport error via
   `tgLastError`.
+
+[0.1.1]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.1
 
 [0.1.0]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.0
