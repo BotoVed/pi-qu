@@ -50,6 +50,9 @@ export interface TgResult<T> {
 	error_code?: number;
 }
 
+/** Last failed Bot API call, for diagnostics (live binding). */
+export let tgLastError = "";
+
 export async function tg<T = any>(cfg: QuConfig, method: string, payload?: Record<string, unknown>): Promise<TgResult<T>> {
 	try {
 		const res = await fetch(`${cfg.apiBase}/bot${cfg.token}/${method}`, {
@@ -58,9 +61,12 @@ export async function tg<T = any>(cfg: QuConfig, method: string, payload?: Recor
 			body: payload ? JSON.stringify(payload) : undefined,
 			signal: AbortSignal.timeout(60_000),
 		});
-		return (await res.json()) as TgResult<T>;
+		const r = (await res.json()) as TgResult<T>;
+		if (!r.ok) tgLastError = `${method}: ${r.error_code ?? ""} ${r.description ?? ""}`.trim();
+		return r;
 	} catch (e) {
-		return { ok: false, description: e instanceof Error ? e.message : String(e) };
+		tgLastError = `${method}: ${e instanceof Error ? e.message : String(e)}`;
+		return { ok: false, description: tgLastError };
 	}
 }
 

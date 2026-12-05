@@ -15,7 +15,7 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import { readFileSync, writeFileSync, mkdirSync } from "fs";
+import { appendFileSync, readFileSync, writeFileSync, mkdirSync } from "fs";
 import {
 	type QuAnswer,
 	type QuConfig,
@@ -30,12 +30,24 @@ import {
 	startPollerOnce,
 	tgEditMessage,
 	tgSendQuestion,
+	tgLastError,
 	waitTgAnswer,
 	writePending,
 	type SentQuestion,
 } from "./tg.ts";
 
 setAgentDir(getAgentDir());
+
+const STATE_DIR = `${getAgentDir()}/tg-ask`;
+
+/** Lightweight file diagnostics for battle-testing (tg-ask/tool.log). */
+function diag(line: string): void {
+	try {
+		appendFileSync(`${STATE_DIR}/tool.log`, `${new Date().toISOString()} ${line}\n`);
+	} catch {}
+}
+
+diag(`extension loaded (agentDir=${getAgentDir()})`);
 
 const CONFIG_FILE = `${getAgentDir()}/tg-ask.json`;
 
@@ -181,10 +193,12 @@ export default function (pi: ExtensionAPI) {
 		executionMode: "sequential",
 
 		async execute(_toolCallId, params, signal, _onUpdate, ctx) {
+			diag("execute: pi-qu tool fired");
 			if (!ctx.hasUI) throw new Error("The question tool requires an interactive TUI or RPC client");
 			if (!params.questions.length) throw new Error("At least one question is required");
 
 			const cfg = loadConfig();
+			diag(`execute: cfg=${cfg ? `token…${cfg.token.slice(-4)} api=${cfg.apiBase} chat=${cfg.chatId ?? "—"}` : "null"}`);
 			const session = pi.getSessionName() || "pi";
 			const answers: QuAnswer[] = [];
 
@@ -275,8 +289,11 @@ export default function (pi: ExtensionAPI) {
 			qid = makeQid();
 			try {
 				sent = await tgSendQuestion(cfg, prompt, qid, session, lastAssistantMessage(ctx));
-			} catch {}
+			} catch (e) {
+				diag(`tgSend threw: ${e instanceof Error ? e.message : e}`);
+			}
 			if (!sent) {
+				diag(`tgSend failed (local-only): lastError=${tgLastError}`);
 				qid = undefined; // TG send failed → local-only
 			} else {
 				writePending({
