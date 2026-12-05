@@ -287,7 +287,7 @@ async function handleCallback(cfg: QuConfig, cb: CallbackQuery): Promise<void> {
 		}
 		const idx = Number(idxRaw);
 		putAnswer(qid, { type: "choice", labels: [pending.labels[idx] ?? `вариант ${idx + 1}`], via: "tg" });
-		await tgEditMessage(cfg, s, `✅ [${pending.session}] ${pending.header}: ${pending.labels[idx] ?? ""}`);
+		await tgEditMessage(cfg, s, `✅ ${pending.session}: ${pending.labels[idx] ?? ""}`);
 		return answerCb();
 	}
 
@@ -300,7 +300,7 @@ async function handleCallback(cfg: QuConfig, cb: CallbackQuery): Promise<void> {
 			return answerCb("Ничего не выбрано");
 		}
 		putAnswer(qid, { type: "choice", labels: toggled.map((i) => pending.labels[i] ?? `вариант ${i + 1}`), via: "tg" });
-		await tgEditMessage(cfg, s, `✅ [${pending.session}] ${pending.header}: ${toggled.map((i) => pending.labels[i]).join(", ")}`);
+		await tgEditMessage(cfg, s, `✅ ${pending.session}: ${toggled.map((i) => pending.labels[i]).join(", ")}`);
 		return answerCb();
 	}
 
@@ -308,7 +308,7 @@ async function handleCallback(cfg: QuConfig, cb: CallbackQuery): Promise<void> {
 		const pending = takePending(qid);
 		if (!pending) return answerCb("Вопрос уже закрыт");
 		putAnswer(qid, { type: "cancel", via: "tg" });
-		await tgEditMessage(cfg, s, `🚫 [${pending.session}] ${pending.header} — отменено`);
+		await tgEditMessage(cfg, s, `🚫 ${pending.session} — отменено`);
 		return answerCb();
 	}
 
@@ -361,7 +361,7 @@ async function handleMessage(
 	const p = pendings.at(-1)!;
 	dropPending(p.qid);
 	putAnswer(p.qid, { type: "custom", text, via: "tg" });
-	await tgEditMessage(cfg, { chatId, messageId: p.messageId }, `✏️ [${p.session}] ${p.header}: ${truncateTail(text, 200)}`);
+	await tgEditMessage(cfg, { chatId, messageId: p.messageId }, `✏️ ${p.session}: ${truncateTail(text, 200)}`);
 }
 
 /* --------------------------- waiting for TG --------------------------- */

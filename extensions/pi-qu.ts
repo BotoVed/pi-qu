@@ -343,15 +343,15 @@ export default function (pi: ExtensionAPI) {
 		if (qid) dropPending(qid);
 
 		if (winner.kind === "local") {
-			if (sent && cfg) void tgEditMessage(cfg, sent, `✅ [${session}] ${prompt.header}: ${winner.answer.answers.join(", ")} (в сессии)`);
+			if (sent && cfg) void tgEditMessage(cfg, sent, `✅ ${session} — ${winner.answer.answers.join(", ")} (в сессии)`);
 			return winner.answer;
 		}
 		if (winner.kind === "cancel") {
-			if (sent && cfg) void tgEditMessage(cfg, sent, `🚫 [${session}] ${prompt.header} — отменено в сессии`);
+			if (sent && cfg) void tgEditMessage(cfg, sent, `🚫 ${session} — отменено в сессии`);
 			throw new QuestionCancelledError();
 		}
 		if (winner.kind === "timeout") {
-			if (sent && cfg) void tgEditMessage(cfg, sent, `⏰ [${session}] ${prompt.header} — истекло без ответа`);
+			if (sent && cfg) void tgEditMessage(cfg, sent, `⏰ ${session} — истекло без ответа`);
 			throw new QuestionCancelledError(TIMEOUT_TEXT);
 		}
 

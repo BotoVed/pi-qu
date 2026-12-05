@@ -57,11 +57,12 @@ const prompt = {
 	],
 };
 
-test("buildQuestionText: header, context, numbering, custom hint", () => {
+test("buildQuestionText: session line, context, question, numbering, custom hint", () => {
 	const text = buildQuestionText({ ...prompt, context: "Контекст предыдущего сообщения" });
-	assert.ok(text.startsWith("[MySession] Deploy"));
-	assert.ok(text.includes("Контекст предыдущего сообщения"));
-	assert.ok(text.includes("❓ Деплоим?"));
+	assert.ok(text.startsWith("✳️ MySession:"));
+	assert.ok(text.includes("ℹ️ Контекст предыдущего сообщения"));
+	assert.ok(/\n\n▶️ Деплоим\?/.test(text));
+	assert.ok(!text.includes("["));
 	assert.ok(text.includes("1. Да — прямо сейчас"));
 	assert.ok(text.includes("2. Нет"));
 	assert.ok(text.includes("✏️"));

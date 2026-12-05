@@ -106,9 +106,9 @@ export interface BuildTextArgs {
  */
 export function buildQuestionText(a: BuildTextArgs): string {
 	const lines: string[] = [];
-	lines.push(`[${a.session}] ${a.header}`);
-	if (a.context?.trim()) lines.push("", truncateTail(a.context));
-	lines.push("", `❓ ${a.question}`);
+	lines.push(`✳️ ${a.session}:`);
+	if (a.context?.trim()) lines.push(`ℹ️ ${truncateTail(a.context)}`);
+	lines.push("", `▶️ ${a.question}`);
 	a.options.forEach((o, i) => {
 		lines.push(`${a.multiple ? "□" : "•"} ${i + 1}. ${o.label}${o.description ? ` — ${o.description}` : ""}`);
 	});
