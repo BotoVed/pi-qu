@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## [0.1.0] — 2026-12-05
+
+First release.
+
+- Override of the pi `question` tool: the question is asked **locally and mirrored
+  to Telegram** with inline buttons; the first answer wins, the losing side gets
+  "already closed".
+- Multiple-select questions: toggle buttons (⚪/🔵) plus «✔ Готово» in Telegram.
+- Free-text custom answers from Telegram (respects the `custom: false` policy:
+  text is ignored when custom answers are not allowed).
+- Question text includes: session header, the agent's previous message as context,
+  the question itself, options and the custom hint.
+- Poller singleton with lock + heartbeat (5 s) and stale takeover (20 s);
+  strict message filtering — the bot handles **only** question replies, all other
+  messages are ignored.
+- One-time chat binding on `/start`/`/bind` if no `chatId` is configured;
+  rebinding by clearing it.
+- Setup commands: `/tg-ask-setup` (token, apiBase, chatId), `/pi-qu-setup` (status).
+- Config resolution: `PI_TG_ASK_TOKEN` / `PI_TG_ASK_API_BASE` / `PI_TG_ASK_CHAT_ID`
+  env vars override `~/.pi/agent/tg-ask.json`.
+- Graceful local-only fallback when the config is missing or invalid.
+- Diagnostic log: `$AGENT_DIR/tg-ask/tool.log`, last transport error via
+  `tgLastError`.
+
+[0.1.0]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.0
