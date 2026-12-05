@@ -1,0 +1,41 @@
+{
+	"name": "pi-qu",
+	"version": "0.1.0",
+	"description": "Telegram mirror for the pi question tool: questions asked in any session are sent to Telegram with inline buttons; the first answer (local or Telegram) wins.",
+	"type": "module",
+	"license": "MIT",
+	"author": "BotoVed",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/BotoVed/pi-qu.git"
+	},
+	"keywords": [
+		"pi-package",
+		"pi-coding-agent",
+		"telegram",
+		"question",
+		"remote-answers"
+	],
+	"engines": {
+		"node": ">=22.6"
+	},
+	"files": [
+		"extensions/"
+	],
+	"scripts": {
+		"test": "node --experimental-strip-types --test extensions/lib.test.ts"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-coding-agent": ">=0.84.2",
+		"typebox": "*"
+	},
+	"pi": {
+		"extensions": [
+			"./extensions/pi-qu.ts"
+		]
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.11",
+		"typescript": "^5.9.3"
+	}
+}

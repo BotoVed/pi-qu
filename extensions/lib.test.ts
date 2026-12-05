@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+	answerFromChoice,
+	answerFromCustom,
+	buildKeyboard,
+	buildQuestionText,
+	CB,
+	type PendingQuestion,
+	formatAnswers,
+	isLockStale,
+	makeQid,
+	mergeConfig,
+	shortLabel,
+	truncateTail,
+} from "./lib.ts";
+
+const cfg = (over: Record<string, unknown>) => mergeConfig(over as never, {});
+
+test("mergeConfig: env overrides file, defaults applied", () => {
+	assert.equal(mergeConfig({ token: "f", apiBase: "http://x" }, { PI_TG_ASK_TOKEN: "e" })?.token, "e");
+	assert.equal(mergeConfig({ token: "f" }, { PI_TG_ASK_TOKEN: "e", PI_TG_ASK_APIBASE: "http://y" })?.apiBase, "http://y");
+	const base = cfg({ token: "t" })!;
+	assert.equal(base.apiBase, "https://api.telegram.org");
+	assert.equal(base.answerTimeoutMin, 30);
+	assert.equal(base.chatId, undefined);
+});
+
+test("mergeConfig: null without token, timeout parsing", () => {
+	assert.equal(mergeConfig({}, {}), null);
+	assert.equal(cfg({ token: "t", answerTimeoutMin: 5 })?.answerTimeoutMin, 5);
+	assert.equal(cfg({ token: "t", answerTimeoutMin: "10" })?.answerTimeoutMin, 10);
+	assert.equal(cfg({ token: "t", answerTimeoutMin: -1 })?.answerTimeoutMin, 30);
+});
+
+test("truncateTail keeps tail and marks head", () => {
+	assert.equal(truncateTail("hello"), "hello");
+	const long = "x".repeat(800) + "TAIL";
+	const t = truncateTail(long, 700);
+	assert.equal(t.length, 701);
+	assert.ok(t.endsWith("TAIL"));
+	assert.ok(t.startsWith("…"));
+});
+
+test("shortLabel truncates", () => {
+	assert.equal(shortLabel("abc"), "abc");
+	assert.equal(shortLabel("a".repeat(30)).length, 24);
+});
+
+const prompt = {
+	session: "MySession",
+	header: "Deploy",
+	question: "Деплоим?",
+	options: [
+		{ label: "Да", description: "прямо сейчас" },
+		{ label: "Нет" },
+	],
+};
+
+test("buildQuestionText: header, context, numbering, custom hint", () => {
+	const text = buildQuestionText({ ...prompt, context: "Контекст предыдущего сообщения" });
+	assert.ok(text.startsWith("[MySession] Deploy"));
+	assert.ok(text.includes("Контекст предыдущего сообщения"));
+	assert.ok(text.includes("❓ Деплоим?"));
+	assert.ok(text.includes("1. Да — прямо сейчас"));
+	assert.ok(text.includes("2. Нет"));
+	assert.ok(text.includes("✏️"));
+	const noCustom = buildQuestionText({ ...prompt, custom: false });
+	assert.ok(!noCustom.includes("✏️"));
+});
+
+const p: PendingQuestion = {
+	qid: "q1",
+	chatId: "42",
+	messageId: 7,
+	session: "s",
+	header: "h",
+	question: "q",
+	labels: ["Alpha", "Beta", "Gamma"],
+	multiple: false,
+	custom: true,
+	ts: 1,
+};
+
+test("buildKeyboard: single choice, 2 per row, cancel row", () => {
+	const kb = buildKeyboard({ options: p.labels.map((l) => ({ label: l })) }, "q1");
+	assert.deepEqual(kb[0].map((b) => b.text), ["1. Alpha", "2. Beta"]);
+	assert.deepEqual(kb[1].map((b) => b.text), ["3. Gamma", "✖ Отмена"]);
+	assert.equal(kb.length, 2);
+	assert.equal(kb[0][0].callback_data, `${CB.tap}|q1|0`);
+});
+
+test("buildKeyboard: multiple adds done button", () => {
+	const kb = buildKeyboard({ options: p.labels.map((l) => ({ label: l })), multiple: true, custom: false }, "q1");
+	assert.equal(kb.at(-1)!.filter((b) => b.callback_data === `${CB.done}|q1`).length, 1);
+});
+
+test("answers", () => {
+	assert.deepEqual(answerFromChoice(p, 1), { question: "q", header: "h", answers: ["Beta"], custom: false });
+	assert.deepEqual(answerFromCustom(p, "свой вариант"), { question: "q", header: "h", answers: ["свой вариант"], custom: true });
+	assert.equal(formatAnswers([{ question: "q", header: "h", answers: ["a", "b"], custom: false }]), `"q"="a, b"`);
+	assert.equal(formatAnswers([{ question: "q", header: "h", answers: [], custom: false }]), `"q"="Unanswered"`);
+});
+
+test("makeQid unique enough", () => {
+	const set = new Set(Array.from({ length: 2000 }, () => makeQid()));
+	assert.ok(set.size > 1990);
+});
+
+test("isLockStale", () => {
+	assert.ok(isLockStale(null));
+	assert.ok(isLockStale({}));
+	assert.ok(isLockStale({ ts: Date.now() - 60_000 }));
+	assert.ok(!isLockStale({ ts: Date.now() }));
+});
