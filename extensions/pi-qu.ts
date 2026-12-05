@@ -31,6 +31,7 @@ import {
 	tgEditMessage,
 	tgSendQuestion,
 	waitTgAnswer,
+	writePending,
 	type SentQuestion,
 } from "./tg.ts";
 
@@ -278,7 +279,6 @@ export default function (pi: ExtensionAPI) {
 			if (!sent) {
 				qid = undefined; // TG send failed → local-only
 			} else {
-				const { writePending } = await import("./tg.ts");
 				writePending({
 					qid,
 					chatId: cfg.chatId,
