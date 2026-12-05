@@ -14,6 +14,9 @@ First release.
   text is ignored when custom answers are not allowed).
 - Question text includes: session header, the agent's previous message as context,
   the question itself, options and the custom hint.
+- After an answer the message keeps the full question text, loses its buttons and
+  gains a status line (`✅ Ответ: …`, `✏️ Ответ текстом: …`, `🚫 Отменено`,
+  `⏰ Истекло без ответа`).
 - Poller singleton with lock + heartbeat (5 s) and stale takeover (20 s);
   strict message filtering — the bot handles **only** question replies, all other
   messages are ignored.
