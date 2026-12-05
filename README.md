@@ -72,8 +72,19 @@ Environment overrides (highest priority): `PI_TG_ASK_TOKEN`, `PI_TG_ASK_APIBASE`
 | Session UI       | the standard pi question dialog (options, custom, Esc to cancel)     |
 | Telegram         | inline buttons; free text = custom answer; «Отмена» cancels          |
 
+The Telegram message follows the format:
+
+```
+✳️ <session name>:
+ℹ️ <the agent's previous message — the context behind the question>
+
+▶️ <question text>
+• 1. option — description
+• 2. …
+```
+
 When the question allows multiple selection, buttons toggle and «Готово» submits.
-After an answer the Telegram message is edited into `✅ [session] header: choice`,
+After an answer the Telegram message is edited into `✅ <session>: choice`,
 `🚫 … отменено` or `⏰ … истекло`.
 
 ## Development
