@@ -8,6 +8,7 @@ import {
 	CB,
 	type PendingQuestion,
 	formatAnswers,
+	stripContextLine,
 	isLockStale,
 	makeQid,
 	mergeConfig,
@@ -118,6 +119,14 @@ test("answers", () => {
 	assert.deepEqual(answerFromCustom(p, "свой вариант"), { question: "q", header: "h", answers: ["свой вариант"], custom: true });
 	assert.equal(formatAnswers([{ question: "q", header: "h", answers: ["a", "b"], custom: false }]), `"q"="a, b"`);
 	assert.equal(formatAnswers([{ question: "q", header: "h", answers: [], custom: false }]), `"q"="Unanswered"`);
+});
+
+test("stripContextLine drops the context line, keeps the rest", () => {
+	const full = "✳️ Чат:\nℹ️ какое-то пояснение\n\n▶️ Вопрос?\n• 1. Раз\n• 2. Два";
+	const out = stripContextLine(full);
+	assert.equal(out, "✳️ Чат:\n\n▶️ Вопрос?\n• 1. Раз\n• 2. Два");
+	assert.ok(!out.includes("ℹ️"));
+	assert.equal(stripContextLine("нет контекста"), "нет контекста");
 });
 
 test("makeQid unique enough", () => {

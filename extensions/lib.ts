@@ -111,6 +111,15 @@ export interface BuildTextArgs {
  * Message body: [session] header, context, question, option list.
  * Plain text — no parse_mode, no escaping issues.
  */
+/** Drop the ℹ️ context line — the answered message keeps only chat name, question, options. */
+export function stripContextLine(text: string): string {
+	return text
+		.split("\n")
+		.filter((line) => !line.startsWith("ℹ️"))
+		.join("\n")
+		.replace(/\n{3,}/g, "\n\n");
+}
+
 export function buildQuestionText(a: BuildTextArgs): string {
 	const lines: string[] = [];
 	lines.push(`✳️ ${a.session}:`);

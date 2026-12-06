@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.10] — 2026-12-05
+
+- The answered message no longer repeats the ℹ️ context line — it keeps the chat name,
+  the question, the options and the status line.
+
 ## [0.1.9] — 2026-12-05
 
 - Answered state keeps the full question (chat name, context, question, options) for
@@ -80,6 +85,7 @@ First release.
 - Diagnostic log: `$AGENT_DIR/tg-ask/tool.log`, last transport error via
   `tgLastError`.
 
+[0.1.10]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.10
 [0.1.9]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.9
 [0.1.8]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.8
 [0.1.7]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.7

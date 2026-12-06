@@ -13,6 +13,7 @@ import { appendFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFile
 import {
 	buildKeyboard,
 	buildQuestionText,
+	stripContextLine,
 	CB,
 	type TgInlineKeyboard,
 	isLockStale,
@@ -115,7 +116,7 @@ export function tgEditMessage(
 	status: string,
 	opts?: { clearKeyboard?: boolean },
 ): Promise<unknown> {
-	const text = s.text ? `${s.text}\n\n${status}` : status;
+	const text = s.text ? `${stripContextLine(s.text)}\n\n${status}` : status;
 	return tg(cfg, "editMessageText", {
 		chat_id: s.chatId,
 		message_id: s.messageId,
