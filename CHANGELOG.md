@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.2] — 2026-12-05
+
+- README: pi-qu is positioned as the standalone question tool for pi (the harness has no
+  built-in one), canonical `pi install npm:pi-qu` install, npm/GitHub/MIT badges.
+
 ## [0.1.1] — 2026-12-05
 
 - Setup wizard (`/tg-ask-setup`) now asks the Bot API server right after the token:
@@ -37,6 +42,7 @@ First release.
 - Diagnostic log: `$AGENT_DIR/tg-ask/tool.log`, last transport error via
   `tgLastError`.
 
+[0.1.2]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.2
 [0.1.1]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.1
 
 [0.1.0]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.0
