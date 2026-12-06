@@ -1,11 +1,11 @@
-# pi-qu — зеркало question-тула pi в Telegram
+# pi-qu — инструмент вопроса для pi с зеркалом в Telegram
 
 [![npm](https://img.shields.io/npm/v/pi-qu?style=flat-square&logo=npm)](https://www.npmjs.com/package/pi-qu)
 [![GitHub release](https://img.shields.io/github/v/tag/BotoVed/pi-qu?style=flat-square&logo=github)](https://github.com/BotoVed/pi-qu/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
-Пакет [pi](https://github.com/earendil-works/pi-coding-agent), который дублирует в Telegram
-каждый диалог инструмента `question`. Вопросы, заданные в **любой** pi-сессии (в любом
+В pi нет штатного инструмента `question` — pi-qu добавляет его в каждую сессию и параллельно
+дублирует вопросы в Telegram. Вопросы, заданные в **любой** pi-сессии (в любом
 чате/окне), приходят в твой Telegram-чат сообщением с inline-кнопками; ответить можно из
 Telegram, из интерфейса сессии, где был задан вопрос, или отменить с любой стороны.
 **Побеждает первый ответ.**
@@ -38,8 +38,9 @@ Q -> P : первый ответ побеждает,\nвторая сторон�
 
 ## Возможности
 
-- **Универсальный override** — пакет регистрирует свой инструмент `question`, поэтому
-  работает в каждой сессии, где загружен, независимо от того, из какого окна/чата задан вопрос.
+- **Свой тул `question`** — pi сам по себе не умеет задавать пользователю вопросы: pi-qu
+  регистрирует инструмент `question` и работает в каждой сессии, где загружен, независимо
+  от того, из какого окна/чата задан вопрос.
 - **Контекст сохраняется** — в сообщении: название чата (сессии), вопрос, последнее
   сообщение агента («почему спрашиваю»), варианты с описаниями и пометка ✏️, если разрешён
   свободный ответ.
@@ -59,8 +60,17 @@ Q -> P : первый ответ побеждает,\nвторая сторон�
 
 ## Установка
 
+Канонический способ — из npm:
+
 ```bash
-pi install <путь-к-этому-репо>   # или добавить в "packages" в ~/.pi/agent/settings.json
+pi install npm:pi-qu
+```
+
+Проба без установки: `pi -e npm:pi-qu`. Также можно ставить из git или локального пути:
+
+```bash
+pi install git:github.com/BotoVed/pi-qu@main
+pi install <путь-к-локальному-клону>   # или добавить в "packages" в ~/.pi/agent/settings.json
 ```
 
 Если используешь **@janvitos/pi-plan-build**, отключи его собственный тул вопроса, чтобы

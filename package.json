@@ -10,6 +10,7 @@
 		"url": "git+https://github.com/BotoVed/pi-qu.git"
 	},
 	"keywords": [
+		"pi",
 		"pi-package",
 		"pi-coding-agent",
 		"telegram",
