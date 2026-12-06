@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.4] — 2026-12-05
+
+- Multiple-select toggle icons: ⚫️ unchecked, 🔘 checked.
+
 ## [0.1.3] — 2026-12-05
 
 - `mirror` config flag (and `/tg-ask-setup mirror off|on`, env `PI_TG_ASK_MIRROR=off`):
@@ -26,7 +30,7 @@ First release.
 - Override of the pi `question` tool: the question is asked **locally and mirrored
   to Telegram** with inline buttons; the first answer wins, the losing side gets
   "already closed".
-- Multiple-select questions: toggle buttons (⚪/🔵) plus «✔ Готово» in Telegram.
+- Multiple-select questions: toggle buttons (⚫️ unchecked / 🔘 checked) plus «✔ Готово» in Telegram.
 - Free-text custom answers from Telegram (respects the `custom: false` policy:
   text is ignored when custom answers are not allowed).
 - Question text includes: session header, the agent's previous message as context,
@@ -48,6 +52,7 @@ First release.
 - Diagnostic log: `$AGENT_DIR/tg-ask/tool.log`, last transport error via
   `tgLastError`.
 
+[0.1.4]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.4
 [0.1.3]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.3
 [0.1.2]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.2
 [0.1.1]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.1

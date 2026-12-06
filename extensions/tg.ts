@@ -347,7 +347,7 @@ async function rebuildMultipleKeyboard(cfg: QuConfig, p: PendingQuestion): Promi
 				const idxRaw = b.callback_data.split("|")[2];
 				if (idxRaw === undefined) return b; // Готово / Отмена
 				const idx = Number(idxRaw);
-				return { ...b, text: `${toggled.includes(idx) ? "🔵" : "⚪"} ${shortLabel(p.labels[idx])}` };
+				return { ...b, text: `${toggled.includes(idx) ? "🔘" : "⚫️"} ${shortLabel(p.labels[idx])}` };
 			}),
 	);
 	await tg(cfg, "editMessageReplyMarkup", { chat_id: p.chatId, message_id: p.messageId, reply_markup: { inline_keyboard: rows } });
