@@ -109,7 +109,7 @@ test("buildKeyboard: multiple — control row on top, one option per row", () =>
 		kb[0].map((b) => b.callback_data),
 		[`${CB.reset}|q1`, `${CB.cancel}|q1`, `${CB.done}|q1`],
 	);
-	assert.deepEqual(kb.slice(1).map((r) => r[0].text), ["Alpha", "Beta", "Gamma"]);
+	assert.deepEqual(kb.slice(1).map((r) => r[0].text), ["⚫️ Alpha", "⚫️ Beta", "⚫️ Gamma"]);
 	assert.equal(kb.flat().filter((b) => b.callback_data === `${CB.done}|q1`).length, 1);
 });
 

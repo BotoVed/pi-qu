@@ -1,6 +1,6 @@
 {
 	"name": "pi-qu",
-	"version": "0.1.7",
+	"version": "0.1.8",
 	"description": "Telegram mirror for the pi question tool: questions asked in any session are sent to Telegram with inline buttons; the first answer (local or Telegram) wins.",
 	"type": "module",
 	"license": "MIT",

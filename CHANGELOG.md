@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.8] — 2026-12-05
+
+- Multiple-choice options show the unchecked ⚫️ circle immediately, not only after the
+  first tap.
+
 ## [0.1.7] — 2026-12-05
 
 - Keyboard: one column for all questions (the two-column branch for 5+ options is gone;
@@ -70,6 +75,7 @@ First release.
 - Diagnostic log: `$AGENT_DIR/tg-ask/tool.log`, last transport error via
   `tgLastError`.
 
+[0.1.8]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.8
 [0.1.7]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.7
 [0.1.6]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.6
 [0.1.5]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.5

@@ -151,7 +151,7 @@ export function buildKeyboard(prompt: Pick<QuPrompt, "options" | "multiple" | "c
 			{ text: "🆗 ОК", callback_data: `${CB.done}|${qid}` },
 		]);
 		for (const [i, o] of prompt.options.entries()) {
-			rows.push([{ text: shortLabel(o.label), callback_data: `${CB.tap}|${qid}|${i}` }]);
+			rows.push([{ text: `⚫️ ${shortLabel(o.label)}`, callback_data: `${CB.tap}|${qid}|${i}` }]);
 		}
 		return rows;
 	}
