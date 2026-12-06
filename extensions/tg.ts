@@ -381,6 +381,7 @@ async function handleCallback(cfg: QuConfig, cb: CallbackQuery): Promise<void> {
 			return answerCb();
 		}
 		const idx = Number(idxRaw);
+		s.text = pending.text;
 		putAnswer(qid, { type: "choice", labels: [pending.labels[idx] ?? `вариант ${idx + 1}`], via: "tg" });
 		await tgEditMessage(cfg, s, `✅ Ответ: ${pending.labels[idx] ?? ""}`, { clearKeyboard: true });
 		return answerCb();
@@ -403,6 +404,7 @@ async function handleCallback(cfg: QuConfig, cb: CallbackQuery): Promise<void> {
 			writePending(pending); // keep waiting
 			return answerCb("Ничего не выбрано");
 		}
+		s.text = pending.text;
 		putAnswer(qid, { type: "choice", labels: toggled.map((i) => pending.labels[i] ?? `вариант ${i + 1}`), via: "tg" });
 		await tgEditMessage(cfg, s, `✅ Ответ: ${toggled.map((i) => pending.labels[i]).join(", ")}`, { clearKeyboard: true });
 		return answerCb();
@@ -411,6 +413,7 @@ async function handleCallback(cfg: QuConfig, cb: CallbackQuery): Promise<void> {
 	if (kind === CB.cancel) {
 		const pending = takePending(qid);
 		if (!pending) return answerCb("Вопрос уже закрыт");
+		s.text = pending.text;
 		putAnswer(qid, { type: "cancel", via: "tg" });
 		await tgEditMessage(cfg, s, "🚫 Отменено", { clearKeyboard: true });
 		return answerCb();

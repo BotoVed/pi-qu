@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.9] — 2026-12-05
+
+- Answered state keeps the full question (chat name, context, question, options) for
+  button/OK/cancel answers too — previously only the status line remained.
+
 ## [0.1.8] — 2026-12-05
 
 - Multiple-choice options show the unchecked ⚫️ circle immediately, not only after the
@@ -75,6 +80,7 @@ First release.
 - Diagnostic log: `$AGENT_DIR/tg-ask/tool.log`, last transport error via
   `tgLastError`.
 
+[0.1.9]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.9
 [0.1.8]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.8
 [0.1.7]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.7
 [0.1.6]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.6
