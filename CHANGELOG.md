@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.6] — 2026-12-05
+
+- Button layout: fewer than five options stack in a single column; five or more use
+  two columns.
+
 ## [0.1.5] — 2026-12-05
 
 - Poller generations: `/reload` now hands the poller over to the freshly loaded code
@@ -58,6 +63,7 @@ First release.
 - Diagnostic log: `$AGENT_DIR/tg-ask/tool.log`, last transport error via
   `tgLastError`.
 
+[0.1.6]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.6
 [0.1.5]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.5
 [0.1.4]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.4
 [0.1.3]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.3

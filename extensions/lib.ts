@@ -142,7 +142,8 @@ export const CB = {
 
 export function buildKeyboard(prompt: Pick<QuPrompt, "options" | "multiple" | "custom">, qid: string): TgInlineKeyboard {
 	const rows: TgInlineKeyboard = [];
-	const perRow = 2;
+	// One button per row for small sets; two columns once there are five or more.
+	const perRow = prompt.options.length >= 5 ? 2 : 1;
 	if (prompt.multiple) {
 		for (let i = 0; i < prompt.options.length; i += perRow) {
 			rows.push(
