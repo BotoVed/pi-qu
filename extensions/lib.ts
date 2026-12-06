@@ -121,7 +121,7 @@ export function buildQuestionText(a: BuildTextArgs): string {
 	});
 	if (a.custom !== false) lines.push("", "✏️ Можно ответить текстом (custom).");
 	else lines.push("", "…или кнопкой выше.");
-	if (a.multiple) lines.push("Множественный выбор: жмите варианты, затем «Готово».");
+	if (a.multiple) lines.push("Множественный выбор: жмите варианты, затем «🆗 ОК».");
 	return lines.join("\n");
 }
 
@@ -136,37 +136,29 @@ export type TgInlineKeyboard = TgInlineButton[][];
 
 export const CB = {
 	tap: "c", // c|qid|idx  — single choice / multiple toggle
-	done: "d", // d|qid      — multiple done
+	done: "d", // d|qid      — multiple confirm (🆗)
+	reset: "r", // r|qid     — multiple reset selection (🔄)
 	cancel: "x", // x|qid    — cancel
 } as const;
 
 export function buildKeyboard(prompt: Pick<QuPrompt, "options" | "multiple" | "custom">, qid: string): TgInlineKeyboard {
 	const rows: TgInlineKeyboard = [];
-	// One button per row for small sets; two columns once there are five or more.
-	const perRow = prompt.options.length >= 5 ? 2 : 1;
 	if (prompt.multiple) {
-		for (let i = 0; i < prompt.options.length; i += perRow) {
-			rows.push(
-				prompt.options.slice(i, i + perRow).map((o, j) => ({
-					text: shortLabel(o.label),
-					callback_data: `${CB.tap}|${qid}|${i + j}`,
-				})),
-			);
+		// Control row on top: reset / cancel / confirm, then one option per row.
+		rows.push([
+			{ text: "🔄 Сброс", callback_data: `${CB.reset}|${qid}` },
+			{ text: "🚫 Отмена", callback_data: `${CB.cancel}|${qid}` },
+			{ text: "🆗 ОК", callback_data: `${CB.done}|${qid}` },
+		]);
+		for (const [i, o] of prompt.options.entries()) {
+			rows.push([{ text: shortLabel(o.label), callback_data: `${CB.tap}|${qid}|${i}` }]);
 		}
-		rows.push([{ text: "✔ Готово", callback_data: `${CB.done}|${qid}` }]);
-	} else {
-		for (let i = 0; i < prompt.options.length; i += perRow) {
-			rows.push(
-				prompt.options.slice(i, i + perRow).map((o, j) => ({
-					text: `${i + j + 1}. ${shortLabel(o.label)}`,
-					callback_data: `${CB.tap}|${qid}|${i + j}`,
-				})),
-			);
-		}
+		return rows;
 	}
-	const cancelRow: TgInlineButton[] = [{ text: "✖ Отмена", callback_data: `${CB.cancel}|${qid}` }];
-	if (rows.length && rows[rows.length - 1].length < perRow) rows.push([...rows.pop()!, ...cancelRow]);
-	else rows.push(cancelRow);
+	for (const [i, o] of prompt.options.entries()) {
+		rows.push([{ text: `${i + 1}. ${shortLabel(o.label)}`, callback_data: `${CB.tap}|${qid}|${i}` }]);
+	}
+	rows.push([{ text: "✖ Отмена", callback_data: `${CB.cancel}|${qid}` }]);
 	return rows;
 }
 

@@ -386,6 +386,15 @@ async function handleCallback(cfg: QuConfig, cb: CallbackQuery): Promise<void> {
 		return answerCb();
 	}
 
+	if (kind === CB.reset) {
+		const pending = takePending(qid);
+		if (!pending) return answerCb("Вопрос уже закрыт");
+		pending.toggled = [];
+		writePending(pending);
+		await rebuildMultipleKeyboard(cfg, pending);
+		return answerCb("Выбор сброшен");
+	}
+
 	if (kind === CB.done) {
 		const pending = takePending(qid);
 		if (!pending) return answerCb("Вопрос уже закрыт");
@@ -424,7 +433,7 @@ async function rebuildMultipleKeyboard(cfg: QuConfig, p: PendingQuestion): Promi
 		(row) =>
 			row.map((b) => {
 				const idxRaw = b.callback_data.split("|")[2];
-				if (idxRaw === undefined) return b; // Готово / Отмена
+				if (idxRaw === undefined) return b; // Сброс / Отмена / ОК
 				const idx = Number(idxRaw);
 				return { ...b, text: `${toggled.includes(idx) ? "🔘" : "⚫️"} ${shortLabel(p.labels[idx])}` };
 			}),

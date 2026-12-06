@@ -96,22 +96,20 @@ const p: PendingQuestion = {
 	ts: 1,
 };
 
-test("buildKeyboard: few options — one column", () => {
+test("buildKeyboard: single choice — one column + cancel row", () => {
 	const kb = buildKeyboard({ options: p.labels.map((l) => ({ label: l })) }, "q1");
 	assert.deepEqual(kb.map((r) => r.map((b) => b.text)), [["1. Alpha"], ["2. Beta"], ["3. Gamma"], ["✖ Отмена"]]);
 	assert.equal(kb[0][0].callback_data, `${CB.tap}|q1|0`);
 });
 
-test("buildKeyboard: five options — two per row", () => {
-	const five = ["A", "B", "C", "D", "E"].map((l) => ({ label: l }));
-	const kb = buildKeyboard({ options: five }, "q1");
-	assert.deepEqual(kb[0].map((b) => b.text), ["1. A", "2. B"]);
-	assert.deepEqual(kb[1].map((b) => b.text), ["3. C", "4. D"]);
-	assert.deepEqual(kb[2].map((b) => b.text), ["5. E", "✖ Отмена"]);
-});
-
-test("buildKeyboard: multiple adds done button", () => {
+test("buildKeyboard: multiple — control row on top, one option per row", () => {
 	const kb = buildKeyboard({ options: p.labels.map((l) => ({ label: l })), multiple: true, custom: false }, "q1");
+	assert.deepEqual(kb[0].map((b) => b.text), ["🔄 Сброс", "🚫 Отмена", "🆗 ОК"]);
+	assert.deepEqual(
+		kb[0].map((b) => b.callback_data),
+		[`${CB.reset}|q1`, `${CB.cancel}|q1`, `${CB.done}|q1`],
+	);
+	assert.deepEqual(kb.slice(1).map((r) => r[0].text), ["Alpha", "Beta", "Gamma"]);
 	assert.equal(kb.flat().filter((b) => b.callback_data === `${CB.done}|q1`).length, 1);
 });
 
