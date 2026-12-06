@@ -30,6 +30,7 @@ let PENDING_DIR = `${STATE_DIR}/pending`;
 let ANSWERS_DIR = `${STATE_DIR}/answers`;
 let LOCK_FILE = `${STATE_DIR}/poller.lock`;
 let LOG_FILE = `${STATE_DIR}/poller.log`;
+let GEN_FILE = `${STATE_DIR}/poller.gen`;
 
 /** Override the agent dir before first use (tests point it at a temp dir). */
 export function setAgentDir(dir: string): void {
@@ -39,6 +40,7 @@ export function setAgentDir(dir: string): void {
 	ANSWERS_DIR = `${STATE_DIR}/answers`;
 	LOCK_FILE = `${STATE_DIR}/poller.lock`;
 	LOG_FILE = `${STATE_DIR}/poller.log`;
+	GEN_FILE = `${STATE_DIR}/poller.gen`;
 }
 
 /* ------------------------------ telegram ------------------------------ */
@@ -177,15 +179,16 @@ function listPending(): PendingQuestion[] {
 
 /* ------------------------------- poller ------------------------------- */
 
-const g = globalThis as any;
 
 /**
  * Start the singleton poller if it is not running in this process yet.
  * `onConfigPatch` is called when the user (re)binds the chat (/start, /bind).
  */
+let pollerStarted = false; // per module instance: one poller attempt per extension load
+
 export function startPollerOnce(cfg: QuConfig, onConfigPatch?: (patch: { chatId?: string }) => void): void {
-	if (g.__piquPollerStarted) return;
-	g.__piquPollerStarted = true;
+	if (pollerStarted) return;
+	pollerStarted = true;
 	ensureDirs();
 	acquireLockAndPoll(cfg, onConfigPatch).catch((e) => logPoller(`fatal: ${e instanceof Error ? e.stack : e}`));
 }
@@ -196,36 +199,89 @@ function logPoller(line: string): void {
 	} catch {}
 }
 
-/** Try to take the singleton lock; poll only if this process owns it. */
-async function acquireLockAndPoll(cfg: QuConfig, onConfigPatch?: (patch: { chatId?: string }) => void): Promise<void> {
-	if (!acquireLock()) return;
-	await pollLoop(cfg, onConfigPatch).finally(releaseLock);
+/** Read the poller generation counter (0 when absent/unreadable). */
+function readGen(): number {
+	try {
+		const n = Number(readFileSync(GEN_FILE, "utf-8").trim());
+		return Number.isFinite(n) ? n : 0;
+	} catch {
+		return 0;
+	}
 }
 
-function acquireLock(): boolean {
+function bumpGen(): number {
+	const next = readGen() + 1;
 	try {
-		const lock = JSON.parse(readFileSync(LOCK_FILE, "utf-8")) as { pid?: number; ts?: number };
-		if (!isLockStale(lock)) return false;
+		writeFileSync(GEN_FILE, String(next));
+	} catch {}
+	return next;
+}
+
+function readLock(): { pid?: number; ts?: number; gen?: number } | null {
+	try {
+		return JSON.parse(readFileSync(LOCK_FILE, "utf-8")) as { pid?: number; ts?: number; gen?: number };
+	} catch {
+		return null;
+	}
+}
+
+/** Take the singleton lock (with generation handover) and poll until superseded. */
+async function acquireLockAndPoll(cfg: QuConfig, onConfigPatch?: (patch: { chatId?: string }) => void): Promise<void> {
+	ensureDirs();
+	const lock = readLock();
+	const stale = !lock || isLockStale(lock);
+	const samePid = lock?.pid === process.pid;
+	if (!stale && !samePid) {
+		logPoller(`healthy foreign poller pid=${lock?.pid} — not starting`);
+		return;
+	}
+	const myGen = bumpGen();
+	// Same-process predecessor on old code (no lock.gen): it ignores generations and
+	// keeps long-polling — force-take the lock and win the getUpdates race (the old
+	// loop exits permanently on its first 409).
+	const forceHandover = samePid && !stale && lock.gen == null;
+	if (forceHandover) {
+		rmSync(LOCK_FILE, { force: true });
+		logPoller(`force handover: in-process predecessor pid=${lock?.pid} runs pre-gen code`);
+	} else if (!stale) {
+		// Gen-aware predecessor in this process: wait for its graceful exit (its loop
+		// checks the generation and releases the lock; getUpdates may block up to 45s).
+		for (let i = 0; i < 120; i++) {
+			if (!readLock()) break;
+			await sleep(500);
+		}
+	}
+	if (!acquireLock(myGen)) {
+		logPoller("lost the lock race — not starting");
+		return;
+	}
+	await pollLoop(cfg, myGen, forceHandover, onConfigPatch).finally(() => releaseLock(myGen));
+}
+
+function acquireLock(myGen: number): boolean {
+	try {
+		const lock = readLock();
+		if (lock && !isLockStale(lock)) return false;
 		rmSync(LOCK_FILE, { force: true });
 	} catch {}
 	try {
-		writeFileSync(LOCK_FILE, JSON.stringify({ pid: process.pid, ts: Date.now() }), { flag: "wx" });
+		writeFileSync(LOCK_FILE, JSON.stringify({ pid: process.pid, ts: Date.now(), gen: myGen }), { flag: "wx" });
 	} catch {
 		return false; // lost the race
 	}
 	return true;
 }
 
-function releaseLock(): void {
+function releaseLock(myGen: number): void {
 	try {
-		const lock = JSON.parse(readFileSync(LOCK_FILE, "utf-8"));
-		if (lock?.pid === process.pid) rmSync(LOCK_FILE, { force: true });
+		const lock = readLock();
+		if (lock?.pid === process.pid && lock.gen === myGen) rmSync(LOCK_FILE, { force: true });
 	} catch {}
 }
 
-function heartbeat(): void {
+function heartbeat(myGen: number): void {
 	try {
-		writeFileSync(LOCK_FILE, JSON.stringify({ pid: process.pid, ts: Date.now() }));
+		writeFileSync(LOCK_FILE, JSON.stringify({ pid: process.pid, ts: Date.now(), gen: myGen }));
 	} catch {}
 }
 
@@ -233,13 +289,24 @@ function sleep(ms: number): Promise<void> {
 	return new Promise((r) => setTimeout(r, ms));
 }
 
-async function pollLoop(cfg: QuConfig, onConfigPatch?: (patch: { chatId?: string }) => void): Promise<void> {
+async function pollLoop(
+	cfg: QuConfig,
+	myGen: number,
+	forceHandover: boolean,
+	onConfigPatch?: (patch: { chatId?: string }) => void,
+): Promise<void> {
 	let offset = 0;
-	logPoller(`poller start pid=${process.pid} api=${cfg.apiBase}`);
-	const hb = setInterval(heartbeat, 5_000);
+	let forceDeadline = 0;
+	logPoller(`poller start pid=${process.pid} gen=${myGen} api=${cfg.apiBase}${forceHandover ? " force-handover" : ""}`);
+	const hb = setInterval(() => heartbeat(myGen), 5_000);
 	if (typeof hb.unref === "function") hb.unref();
 	try {
 		while (true) {
+			// A newer extension instance took over — hand the singleton over gracefully.
+			if (readGen() !== myGen) {
+				logPoller(`gen ${myGen} superseded by ${readGen()} — exiting`);
+				return;
+			}
 			const res = await tg<{ update_id: number }[]>(cfg, "getUpdates", {
 				offset,
 				timeout: 45,
@@ -247,7 +314,19 @@ async function pollLoop(cfg: QuConfig, onConfigPatch?: (patch: { chatId?: string
 			});
 			if (!res.ok) {
 				logPoller(`getUpdates failed: ${res.error_code ?? ""} ${res.description ?? ""}`);
-				if (res.error_code === 409 || res.error_code === 401) return; // another poller / bad token
+				if (res.error_code === 409) {
+					// During a forced handover the pre-gen predecessor still long-polls —
+					// retry until it dies (it exits permanently on its first 409).
+					if (forceHandover) {
+						if (!forceDeadline) forceDeadline = Date.now() + 90_000;
+						if (Date.now() < forceDeadline) {
+							await sleep(2_000);
+							continue;
+						}
+					}
+					return; // another poller owns the token / bad token
+				}
+				if (res.error_code === 401) return; // bad token
 				await sleep(3_000);
 				continue;
 			}

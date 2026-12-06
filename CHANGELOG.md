@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.5] — 2026-12-05
+
+- Poller generations: `/reload` now hands the poller over to the freshly loaded code
+  (generation counter + graceful exit; force takeover from pre-generation pollers).
+  Previously the old poller kept serving taps with the old code after a reload.
+
 ## [0.1.4] — 2026-12-05
 
 - Multiple-select toggle icons: ⚫️ unchecked, 🔘 checked.
@@ -52,6 +58,7 @@ First release.
 - Diagnostic log: `$AGENT_DIR/tg-ask/tool.log`, last transport error via
   `tgLastError`.
 
+[0.1.5]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.5
 [0.1.4]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.4
 [0.1.3]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.3
 [0.1.2]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.2
