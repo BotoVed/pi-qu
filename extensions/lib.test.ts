@@ -24,6 +24,19 @@ test("mergeConfig: env overrides file, defaults applied", () => {
 	assert.equal(base.apiBase, "https://api.telegram.org");
 	assert.equal(base.answerTimeoutMin, 30);
 	assert.equal(base.chatId, undefined);
+	assert.equal(base.mirror, true);
+});
+
+test("mergeConfig: mirror flag (file + env)", () => {
+	assert.equal(cfg({ token: "t", mirror: false })!.mirror, false);
+	assert.equal(cfg({ token: "t", mirror: true })!.mirror, true);
+	// env ON overrides file OFF; env OFF overrides file ON/absent
+	assert.equal(mergeConfig({ token: "t", mirror: false }, { PI_TG_ASK_MIRROR: "on" })!.mirror, true);
+	assert.equal(mergeConfig({ token: "t", mirror: true }, { PI_TG_ASK_MIRROR: "0" })!.mirror, false);
+	assert.equal(mergeConfig({ token: "t" }, { PI_TG_ASK_MIRROR: "off" })!.mirror, false);
+	assert.equal(mergeConfig({ token: "t", mirror: false }, { PI_TG_ASK_MIRROR: "no" })!.mirror, false);
+	// junk env value falls back to "on" semantics
+	assert.equal(mergeConfig({ token: "t" }, { PI_TG_ASK_MIRROR: "whatever" })!.mirror, true);
 });
 
 test("mergeConfig: null without token, timeout parsing", () => {

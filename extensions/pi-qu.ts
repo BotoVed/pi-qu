@@ -8,8 +8,9 @@
  * The bot is strictly a question/answer relay: messages outside an active question are
  * ignored, except /start and /bind which (re)bind the target chat.
  *
- * Config: $AGENT_DIR/tg-ask.json  { token, apiBase?, chatId?, answerTimeoutMin? }
- * Env:    PI_TG_ASK_TOKEN, PI_TG_ASK_APIBASE, PI_TG_ASK_CHAT_ID (override the file)
+ * Config: $AGENT_DIR/tg-ask.json  { token, apiBase?, chatId?, answerTimeoutMin?, mirror? }
+ * Env:    PI_TG_ASK_TOKEN, PI_TG_ASK_APIBASE, PI_TG_ASK_CHAT_ID (override the file),
+ *         PI_TG_ASK_MIRROR=0|false|off|no — disable Telegram mirroring (local dialog only)
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
@@ -224,7 +225,18 @@ export default function (pi: ExtensionAPI) {
 
 	/* ----------------------------- commands ----------------------------- */
 
-	async function setupHandler(_args: string, ctx: any): Promise<void> {
+	async function setupHandler(args: string, ctx: any): Promise<void> {
+		// Quick toggle: /tg-ask-setup mirror off | on — no wizard.
+		const quick = /^mirror\s+(on|off|true|false)\s*$/i.exec(args.trim());
+		if (quick) {
+			const on = /^(on|true)$/i.test(quick[1]);
+			writeConfigFile({ mirror: on });
+			ctx.ui.notify(
+				`pi-qu: зеркалирование в Telegram ${on ? "включено" : "выключено — вопросы только в сессии"}`,
+				"info",
+			);
+			return;
+		}
 		const current = loadConfig();
 		const token = (
 			await ctx.ui.input("pi-qu: токен бота (от BotFather)", current?.token ? "(Enter = оставить текущий)" : "123456:ABC-DEF…")
@@ -264,7 +276,7 @@ export default function (pi: ExtensionAPI) {
 		if (cfg) {
 			startPollerOnce(cfg, writeConfigFile);
 			const where = cfg.chatId ? `чат ${cfg.chatId}` : "чат НЕ привязан — открой чат с ботом и нажми /start";
-			ctx.ui.notify(`pi-qu: конфиг сохранён (${cfg.apiBase}, ${where})`, "info");
+			ctx.ui.notify(`pi-qu: конфиг сохранён (${cfg.apiBase}, ${where}${cfg.mirror ? "" : ", зеркало ВЫКЛ"})`, "info");
 		} else {
 			ctx.ui.notify("pi-qu: токен не задан — зеркалирование выключено", "error");
 		}
@@ -280,7 +292,7 @@ export default function (pi: ExtensionAPI) {
 	});
 
 	const bootCfg = loadConfig();
-	if (bootCfg) startPollerOnce(bootCfg, writeConfigFile);
+	if (bootCfg && bootCfg.mirror) startPollerOnce(bootCfg, writeConfigFile);
 
 	/* ------------------------- combined asking -------------------------- */
 
@@ -304,7 +316,7 @@ export default function (pi: ExtensionAPI) {
 		// 1) Mirror to Telegram (silently skipped when unconfigured / send fails).
 		let qid: string | undefined;
 		let sent: SentQuestion | null = null;
-		if (cfg?.token && cfg.chatId) {
+		if (cfg?.token && cfg.chatId && cfg.mirror) {
 			qid = makeQid();
 			try {
 				sent = await tgSendQuestion(cfg, prompt, qid, session, lastAssistantMessage(ctx));

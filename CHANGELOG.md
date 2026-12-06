@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.3] — 2026-12-05
+
+- `mirror` config flag (and `/tg-ask-setup mirror off|on`, env `PI_TG_ASK_MIRROR=off`):
+  the question tool keeps working locally while Telegram mirroring is suspended — no
+  messages sent, no poller start. Token and chat binding are preserved.
+
 ## [0.1.2] — 2026-12-05
 
 - README: pi-qu is positioned as the standalone question tool for pi (the harness has no
@@ -42,6 +48,7 @@ First release.
 - Diagnostic log: `$AGENT_DIR/tg-ask/tool.log`, last transport error via
   `tgLastError`.
 
+[0.1.3]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.3
 [0.1.2]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.2
 [0.1.1]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.1
 
