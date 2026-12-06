@@ -480,9 +480,9 @@ async function handleMessage(
 /* --------------------------- waiting for TG --------------------------- */
 
 /** Resolve as soon as the poller (in any process) writes our answer file. */
-export async function waitTgAnswer(qid: string, deadlineMs: number): Promise<TgAnswer> {
+export async function waitTgAnswer(qid: string): Promise<TgAnswer> {
 	const path = answersPath(qid);
-	while (Date.now() < deadlineMs) {
+	for (;;) {
 		try {
 			const raw = readFileSync(path, "utf-8");
 			rmSync(path, { force: true });
@@ -491,5 +491,4 @@ export async function waitTgAnswer(qid: string, deadlineMs: number): Promise<TgA
 			await sleep(400);
 		}
 	}
-	throw new Error("pi-qu-timeout");
 }

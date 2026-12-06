@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.12] — 2026-12-06
+
+- No more timeout: a question waits for an answer indefinitely (button, text from
+  Telegram or locally in the session). The `answerTimeoutMin` option was removed.
+
 ## [0.1.11] — 2026-12-05
 
 - Multiple choice: the 🔄 Сброс / 🚫 Отмена / 🆗 ОК row moved below the option buttons.
@@ -89,6 +94,7 @@ First release.
 - Diagnostic log: `$AGENT_DIR/tg-ask/tool.log`, last transport error via
   `tgLastError`.
 
+[0.1.12]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.12
 [0.1.11]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.11
 [0.1.10]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.10
 [0.1.9]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.9

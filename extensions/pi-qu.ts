@@ -8,7 +8,7 @@
  * The bot is strictly a question/answer relay: messages outside an active question are
  * ignored, except /start and /bind which (re)bind the target chat.
  *
- * Config: $AGENT_DIR/tg-ask.json  { token, apiBase?, chatId?, answerTimeoutMin?, mirror? }
+ * Config: $AGENT_DIR/tg-ask.json  { token, apiBase?, chatId?, mirror? }
  * Env:    PI_TG_ASK_TOKEN, PI_TG_ASK_APIBASE, PI_TG_ASK_CHAT_ID (override the file),
  *         PI_TG_ASK_MIRROR=0|false|off|no — disable Telegram mirroring (local dialog only)
  */
@@ -82,7 +82,6 @@ function writeConfigFile(patch: Partial<QuConfig>): void {
 /* --------------------------- local question UI ------------------------ */
 
 const CANCELLED_TEXT = "You chose not to answer the question(s). Awaiting your instructions.";
-const TIMEOUT_TEXT = "Telegram question expired without an answer. Awaiting your instructions.";
 
 class QuestionCancelledError extends Error {
 	constructor(message = CANCELLED_TEXT) {
@@ -299,8 +298,7 @@ export default function (pi: ExtensionAPI) {
 	type Combined =
 		| { kind: "local"; answer: QuAnswer }
 		| { kind: "tg"; answer: Awaited<ReturnType<typeof waitTgAnswer>> }
-		| { kind: "cancel" }
-		| { kind: "timeout" };
+		| { kind: "cancel" };
 
 	async function askCombined(
 		ctx: any,
@@ -344,7 +342,6 @@ export default function (pi: ExtensionAPI) {
 		}
 		if (qid && cfg) startPollerOnce(cfg, writeConfigFile);
 
-		const deadline = Date.now() + (cfg?.answerTimeoutMin ?? 30) * 60_000;
 		try {
 			ctx.ui.setStatus?.("pi-qu", "waiting for answer (local/telegram)…");
 		} catch {}
@@ -353,11 +350,7 @@ export default function (pi: ExtensionAPI) {
 			.then((answer): Combined => ({ kind: "local", answer }))
 			.catch((e: unknown) => (e instanceof QuestionCancelledError ? { kind: "cancel" } : Promise.reject(e)));
 		const tgPromise: Promise<Combined> = qid
-			? waitTgAnswer(qid, deadline)
-					.then((answer): Combined => ({ kind: "tg", answer }))
-					.catch((e: unknown) =>
-						e instanceof Error && e.message === "pi-qu-timeout" ? { kind: "timeout" } : Promise.reject(e),
-					)
+			? waitTgAnswer(qid).then((answer): Combined => ({ kind: "tg", answer }))
 			: new Promise<Combined>(() => {});
 
 		let winner: Combined;
@@ -382,11 +375,6 @@ export default function (pi: ExtensionAPI) {
 			if (sent && cfg) void tgEditMessage(cfg, sent, "🚫 Отменено в сессии", { clearKeyboard: true });
 			throw new QuestionCancelledError();
 		}
-		if (winner.kind === "timeout") {
-			if (sent && cfg) void tgEditMessage(cfg, sent, "⏰ Истекло без ответа", { clearKeyboard: true });
-			throw new QuestionCancelledError(TIMEOUT_TEXT);
-		}
-
 		// Telegram answer.
 		const a = winner.answer;
 		if (a.type === "cancel") throw new QuestionCancelledError();

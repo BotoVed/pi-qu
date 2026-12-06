@@ -6,7 +6,6 @@ export interface QuConfig {
 	token: string;
 	apiBase: string; // default https://api.telegram.org
 	chatId?: string; // bound chat (user id for private chats)
-	answerTimeoutMin: number; // default 30
 	mirror: boolean; // false = no Telegram mirroring, local dialog only (default true)
 }
 
@@ -69,18 +68,11 @@ export function mergeConfig(
 		token,
 		apiBase: (env.PI_TG_ASK_APIBASE ?? file?.apiBase ?? "").trim() || defaultApiBase(),
 		chatId: (env.PI_TG_ASK_CHAT_ID ?? file?.chatId ?? "").trim() || undefined,
-		answerTimeoutMin: positiveNumber(file?.answerTimeoutMin) ?? 30,
 		mirror: mirrorEnv ? !OFF_VALUES.has(mirrorEnv) : file?.mirror !== false,
 	};
 }
 
 const OFF_VALUES = new Set(["0", "false", "off", "no"]);
-
-function positiveNumber(v: unknown): number | undefined {
-	const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
-	return Number.isFinite(n) && n > 0 ? n : undefined;
-}
-
 /* ------------------------------- text --------------------------------- */
 
 const CONTEXT_MAX = 700;

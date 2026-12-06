@@ -23,7 +23,6 @@ test("mergeConfig: env overrides file, defaults applied", () => {
 	assert.equal(mergeConfig({ token: "f" }, { PI_TG_ASK_TOKEN: "e", PI_TG_ASK_APIBASE: "http://y" })?.apiBase, "http://y");
 	const base = cfg({ token: "t" })!;
 	assert.equal(base.apiBase, "https://api.telegram.org");
-	assert.equal(base.answerTimeoutMin, 30);
 	assert.equal(base.chatId, undefined);
 	assert.equal(base.mirror, true);
 });
@@ -42,9 +41,6 @@ test("mergeConfig: mirror flag (file + env)", () => {
 
 test("mergeConfig: null without token, timeout parsing", () => {
 	assert.equal(mergeConfig({}, {}), null);
-	assert.equal(cfg({ token: "t", answerTimeoutMin: 5 })?.answerTimeoutMin, 5);
-	assert.equal(cfg({ token: "t", answerTimeoutMin: "10" })?.answerTimeoutMin, 10);
-	assert.equal(cfg({ token: "t", answerTimeoutMin: -1 })?.answerTimeoutMin, 30);
 });
 
 test("truncateTail keeps tail and marks head", () => {
