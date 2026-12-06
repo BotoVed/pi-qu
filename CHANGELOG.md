@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.11] — 2026-12-05
+
+- Multiple choice: the 🔄 Сброс / 🚫 Отмена / 🆗 ОК row moved below the option buttons.
+
 ## [0.1.10] — 2026-12-05
 
 - The answered message no longer repeats the ℹ️ context line — it keeps the chat name,
@@ -85,6 +89,7 @@ First release.
 - Diagnostic log: `$AGENT_DIR/tg-ask/tool.log`, last transport error via
   `tgLastError`.
 
+[0.1.11]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.11
 [0.1.10]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.10
 [0.1.9]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.9
 [0.1.8]: https://github.com/BotoVed/pi-qu/releases/tag/v0.1.8

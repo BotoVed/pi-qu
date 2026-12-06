@@ -153,15 +153,15 @@ export const CB = {
 export function buildKeyboard(prompt: Pick<QuPrompt, "options" | "multiple" | "custom">, qid: string): TgInlineKeyboard {
 	const rows: TgInlineKeyboard = [];
 	if (prompt.multiple) {
-		// Control row on top: reset / cancel / confirm, then one option per row.
+		// Toggles first (⚫️/🔘 one per row), control row at the bottom.
+		for (const [i, o] of prompt.options.entries()) {
+			rows.push([{ text: `⚫️ ${shortLabel(o.label)}`, callback_data: `${CB.tap}|${qid}|${i}` }]);
+		}
 		rows.push([
 			{ text: "🔄 Сброс", callback_data: `${CB.reset}|${qid}` },
 			{ text: "🚫 Отмена", callback_data: `${CB.cancel}|${qid}` },
 			{ text: "🆗 ОК", callback_data: `${CB.done}|${qid}` },
 		]);
-		for (const [i, o] of prompt.options.entries()) {
-			rows.push([{ text: `⚫️ ${shortLabel(o.label)}`, callback_data: `${CB.tap}|${qid}|${i}` }]);
-		}
 		return rows;
 	}
 	for (const [i, o] of prompt.options.entries()) {
